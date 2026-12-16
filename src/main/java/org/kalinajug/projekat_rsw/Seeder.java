@@ -5,7 +5,6 @@ import org.kalinajug.projekat_rsw.config.StorageProperties;
 import org.kalinajug.projekat_rsw.model.*;
 import org.kalinajug.projekat_rsw.repositories.*;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.cglib.core.Local;
 import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -25,8 +24,8 @@ import java.util.zip.ZipOutputStream;
 @RequiredArgsConstructor
 public class Seeder implements CommandLineRunner {
 
-    private final GrupaRepo grupaRepo;
     private final KomentarRepo komentarRepo;
+    private final GrupaRepo grupaRepo;
     private final ListaPrijavljenihRepo listaPrijavljenihRepo;
     private final NastavnikRepo nastavnikRepo;
     private final PredatiZadatakRepo predatiZadatakRepo;
@@ -35,140 +34,134 @@ public class Seeder implements CommandLineRunner {
     private final StudentRepo studentRepo;
     private final TerminRepo terminRepo;
     private final ZadatakZaIzraduRepo zadatakZaIzraduRepo;
-
     private final PasswordEncoder passwordEncoder;
     private final Environment env;
-
     private final StorageProperties storageProperties;
 
     @Override
     public void run(String... args) throws Exception {
+        if (rokRepo.count() > 0) return;
 
-        if(rokRepo.count()>0) return;
+        String lozinka = passwordEncoder.encode(env.getProperty("app.seed.lozinka", "lozinka123"));
 
-        List<Predmet> predmetList= new ArrayList<>();
-        for(int i=0; i <= 10;i++)
-        {
-            Predmet p = new Predmet();
-            p.setNaziv("predmet " + i);
-            predmetList.add(predmetRepo.save(p));
-        }
-
-        List<Rok> rokList = new ArrayList<>();
-        for(int i=0; i < predmetList.size();i++)
-        {
-            Rok r = new Rok();
-            r.setNaziv("rok " + i);
-            r.setPredmet(predmetList.get(i));
-            r.setTipRoka(i%2==0 ? TipRoka.KOLOKVIJUM : TipRoka.ISPIT);
-            rokList.add(rokRepo.save(r));
-        }
-
-        List<Termin> terminList = new ArrayList<>();
-        LocalDateTime sada  = LocalDateTime.now()   ;
-        for(int i=0; i < rokList.size();i++)
-        {
-            Termin t = new Termin();
-            t.setRok(rokList.get(i));
-            if(i == 1 || i == 2){
-                t.setPocetak(sada.minusHours(2));
-                t.setKraj(sada.plusHours(2));
-            }else{
-                LocalDateTime dan = sada.plusDays(i+1);
-                t.setPocetak(dan.plusHours(9));
-                t.setKraj(dan.plusHours(12));
-            }
-            terminList.add(terminRepo.save(t));
-        }
-
-        List<Grupa> gpList = new ArrayList<>();
-        for (int i = 1; i < terminList.size(); i++) {
-            Grupa gp = new Grupa();
-            gp.setBrojGrupe(i+100);
-            gp.setTermin(terminList.get(i));
-            gpList.add(grupaRepo.save(gp));
-        }
-
-        String enkodovanaLozinka = passwordEncoder.encode("lozinka123");
-
-        List<Nastavnik> nastavnikList= new ArrayList<>();
-        for(int i=0; i<=10 ;i++)
-        {
+        Nastavnik nastavnik = null;
+        for (int i = 1; i <= 2; i++) {
             Nastavnik n = new Nastavnik();
             n.setEmail("nastavnik" + i + "@gmail.com");
             n.setIme("Nastavnik");
             n.setPrezime("Nastavnikovic" + i);
-            n.setLozinka(enkodovanaLozinka);
-            nastavnikList.add(nastavnikRepo.save(n));
+            n.setLozinka(lozinka);
+            n = nastavnikRepo.save(n);
+            if (i == 1) nastavnik = n;
         }
 
-        List<Student> studentList = new ArrayList<>();
-        for(int i=0; i<=5 ;i++)
-        {
-            Student s = new Student();
-            s.setEmail("student" + i + "@gmail.com");
-            s.setIme("Student");
-            s.setSmer(i%2==0 ? "SI" : "RN");
-            s.setGodinaUpisa(2020 + i);
-            s.setBrIndeksa(i);
-            s.setPrezime("Studenkovic" + i);
-            s.setLozinka(enkodovanaLozinka);
-            studentList.add(studentRepo.save(s));
+        List<Student> s = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            Student st = new Student();
+            st.setEmail("student" + i + "@gmail.com");
+            st.setIme("Student");
+            st.setPrezime("Studentovic" + i);
+            st.setSmer("RN");
+            st.setGodinaUpisa(2023);
+            st.setBrIndeksa(i);
+            st.setLozinka(lozinka);
+            s.add(studentRepo.save(st));
         }
 
-        List<ZadatakZaIzradu> zadatakZaIzraduList= new ArrayList<>();
-        for(int i=0; i < nastavnikList.size() && i < gpList.size();i++)
-        {
-            ZadatakZaIzradu z = new ZadatakZaIzradu();
-            z.setNaziv("zadatak " + i);
-            z.setOpis("Opis zadatka " + i);
-            z.setGrupa(gpList.get(i));
-            String putanja = napraviZip("zadaci/grupa-" + gpList.get(i).getId(), "zadatak " + i);
-            z.setZadatakPath(putanja);
-            z.setOriginalniNaziv("zadatak " + i + ".zip");
-            z.setNastavnik(nastavnikList.get(i% nastavnikList.size()));
-            zadatakZaIzraduList.add(zadatakZaIzraduRepo.save(z));
-        }
+        Predmet predmet = new Predmet();
+        predmet.setNaziv("Razvoj softvera");
+        predmet = predmetRepo.save(predmet);
 
-        List<ListaPrijavljenih> listePrijavljenih = new ArrayList<>();
-        for(int i=0; i<terminList.size() && i < studentList.size();i++)
-        {
-            ListaPrijavljenih lp = new ListaPrijavljenih();
-            lp.setStudent(studentList.get(i));
-            lp.setTermin(terminList.get(i));
-            listePrijavljenih.add(listaPrijavljenihRepo.save(lp));
-        }
+        Rok ispit = rok("Januarski ispit", TipRoka.ISPIT, predmet);
+        Rok kolokvijum = rok("Prvi kolokvijum", TipRoka.KOLOKVIJUM, predmet);
 
-        List<PredatiZadatak> predatiZadatakList = new ArrayList<>();
-        sada = LocalDateTime.now();
-        for(int i=0; i < zadatakZaIzraduList.size() && i < studentList.size(); i++)
-        {
-            PredatiZadatak p = new PredatiZadatak();
-            p.setStudent(studentList.get(i));
-            p.setZadatakZaIzradu(zadatakZaIzraduList.get(i));
-            LocalDateTime preuzeto = sada.minusHours(3).plusMinutes(i);
-            p.setVremePreuzimanja(preuzeto);
+        LocalDateTime sada = LocalDateTime.now();
+        Termin ispitSada = termin(ispit, sada.minusHours(1), sada.plusHours(5));      // id 1
+        Termin kolSada = termin(kolokvijum, sada.minusHours(1), sada.plusHours(5));   // id 2
+        Termin prosli = termin(ispit, sada.minusDays(7), sada.minusDays(7).plusHours(3)); // id 3
+        Termin buduci = termin(ispit, sada.plusDays(7), sada.plusDays(7).plusHours(3));   // id 4
 
-            if(i % 2 == 0){
-                p.setVremePredaje(preuzeto.plusMinutes(110 + i));
-                p.setPoeni(40.0 + i);
-            }
-            predatiZadatakList.add(predatiZadatakRepo.save(p));
+        for (Termin t : List.of(ispitSada, kolSada, buduci)) {
+            zadatak(t, 101, nastavnik);
+            zadatak(t, 102, nastavnik);
         }
+        ZadatakZaIzradu stari = zadatak(prosli, 101, nastavnik);
 
-        List<Komentar> komentarList = new ArrayList<>();
-        for(int i=0;i<predatiZadatakList.size();i++)
-        {
-            Komentar k = new Komentar();
-            k.setTekst("komentar " + i);
-            k.setPath("/komentarpath " + i);
-            k.setPocetniRed(i);
-            k.setKrajnjiRed(i+i);
-            k.setPredatiZadatak(predatiZadatakList.get(i));
-            komentarList.add(komentarRepo.save(k));
-        }
+        // student3 NIJE prijavljen za ispit u toku, student4 nije prijavljen nigde
+        prijavi(s.get(0), ispitSada);
+        prijavi(s.get(1), ispitSada);
+        for (int i = 0; i < 3; i++) prijavi(s.get(i), prosli);
+        prijavi(s.get(0), buduci);
+
+        // prosli termin: 1 predao i ocenjen, 2 predao i neocenjen, 3 preuzeo a nije predao
+        PredatiZadatak ocenjen = predato(s.get(0), stari, prosli.getPocetak(), true);
+        ocenjen.setPoeni(45.0);
+        predatiZadatakRepo.save(ocenjen);
+        predato(s.get(1), stari, prosli.getPocetak(), true);
+        predato(s.get(2), stari, prosli.getPocetak(), false);
+
+        Komentar k = new Komentar();
+        k.setPredatiZadatak(ocenjen);
+        k.setPath("src/Main.java");
+        k.setPocetniRed(2);
+        k.setKrajnjiRed(3);
+        k.setTekst("Metoda main je prazna.");
+        komentarRepo.save(k);
     }
-    private String napraviZip(String podfolder, String sadrzaj) throws IOException {
+
+    private Rok rok(String naziv, TipRoka tip, Predmet predmet) {
+        Rok r = new Rok();
+        r.setNaziv(naziv);
+        r.setTipRoka(tip);
+        r.setPredmet(predmet);
+        return rokRepo.save(r);
+    }
+
+    private Termin termin(Rok rok, LocalDateTime pocetak, LocalDateTime kraj) {
+        Termin t = new Termin();
+        t.setRok(rok);
+        t.setPocetak(pocetak);
+        t.setKraj(kraj);
+        return terminRepo.save(t);
+    }
+
+    private ZadatakZaIzradu zadatak(Termin termin, int broj, Nastavnik nastavnik) throws IOException {
+        Grupa g = new Grupa();
+        g.setBrojGrupe(broj);
+        g.setTermin(termin);
+        g = grupaRepo.save(g);
+
+        String naziv = "zadatak-t" + termin.getId() + "-g" + broj;
+        ZadatakZaIzradu z = new ZadatakZaIzradu();
+        z.setNaziv(naziv);
+        z.setOpis("Dopunite metodu main.");
+        z.setGrupa(g);
+        z.setNastavnik(nastavnik);
+        z.setZadatakPath(napraviZip("zadaci/grupa-" + g.getId(), naziv));
+        z.setOriginalniNaziv(naziv + ".zip");
+        return zadatakZaIzraduRepo.save(z);
+    }
+
+    private void prijavi(Student student, Termin termin) {
+        ListaPrijavljenih lp = new ListaPrijavljenih();
+        lp.setStudent(student);
+        lp.setTermin(termin);
+        listaPrijavljenihRepo.save(lp);
+    }
+
+    private PredatiZadatak predato(Student student, ZadatakZaIzradu z, LocalDateTime pocetak, boolean predao) throws IOException {
+        PredatiZadatak p = new PredatiZadatak();
+        p.setStudent(student);
+        p.setZadatakZaIzradu(z);
+        p.setVremePreuzimanja(pocetak.plusMinutes(2));
+        if (predao) {
+            p.setVremePredaje(pocetak.plusMinutes(100));
+            p.setResenjePath(napraviZip("resenja/zadatak-" + z.getId() + "/student-" + student.getId(), "resenje"));
+        }
+        return predatiZadatakRepo.save(p);
+    }
+
+    private String napraviZip(String podfolder, String opis) throws IOException {
         Path root = Path.of(storageProperties.root()).toAbsolutePath().normalize();
         Path dir = root.resolve(podfolder);
         Files.createDirectories(dir);
@@ -176,7 +169,8 @@ public class Seeder implements CommandLineRunner {
         try (OutputStream os = Files.newOutputStream(zip);
              ZipOutputStream zos = new ZipOutputStream(os)) {
             zos.putNextEntry(new ZipEntry("src/Main.java"));
-            zos.write(("// " + sadrzaj + "\npublic class Main {}\n").getBytes(StandardCharsets.UTF_8));
+            String kod = "// " + opis + "\npublic class Main {\n    public static void main(String[] args) {\n    }\n}\n";
+            zos.write(kod.getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
         }
         return root.relativize(zip).toString();

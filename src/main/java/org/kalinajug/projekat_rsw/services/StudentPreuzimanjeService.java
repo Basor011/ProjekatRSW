@@ -26,7 +26,7 @@ public class StudentPreuzimanjeService {
     private final StudentRepo studentRepo;
     private final FileStorageService fileStorageService;
 
-    public record Preuzimanje(Resource file, String naziv){}
+    public record Preuzimanje(Resource file, String naziv, Long zadatakId){}
 
     @Transactional
     public Preuzimanje preuzmi(Long studentId, Long terminId, Integer brGrupe) {
@@ -49,6 +49,6 @@ public class StudentPreuzimanjeService {
             p.setVremePreuzimanja(sada);
             return predatiZadatakRepo.save(p);
         });
-        return new Preuzimanje(fileStorageService.load(zadatak.getZadatakPath()), zadatak.getOriginalniNaziv());
+        return new Preuzimanje(fileStorageService.load(zadatak.getZadatakPath()), zadatak.getOriginalniNaziv(), zadatak.getId());
     }
 }

@@ -30,6 +30,7 @@ public class PreuzimanjeController {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + rezultat.naziv() + "\"")
+                .header("X-Zadatak-Id", String.valueOf(rezultat.zadatakId()))
                 .body(rezultat.file());
     }
 }
