@@ -1,0 +1,149 @@
+/**
+ * ============================================================================
+ *  ipc-handlers.js — "API server" main procesa za renderer
+ * ============================================================================
+ *
+ *  IPC (Inter-Process Communication) je jedini način da renderer (stranica)
+ *  zatraži nešto od main procesa. Ovde su sve tri varijante iz Electron
+ *  dokumentacije:
+ *
+ *   1) ZAHTEV -> ODGOVOR   renderer: ipcRenderer.invoke('kanal', ...)
+ *                          main:     ipcMain.handle('kanal', async (...) => rezultat)
+ *      npr. čitanje fajla, dijalozi, javac provera
+ *
+ *   2) JEDNOSMERNO R -> M  renderer: ipcRenderer.send('kanal', ...)
+ *                          main:     ipcMain.on('kanal', ...)
+ *      npr. Stop, tekst za stdin, "imam nesačuvane izmene"
+ *
+ *   3) JEDNOSMERNO M -> R  main:     webContents.send('kanal', ...)
+ *                          renderer: ipcRenderer.on('kanal', ...) (preko preload-a)
+ *      npr. izlaz programa koji radi, komande iz menija
+ *
+ *  Zavisnosti (ipcMain, dialog...) se prosleđuju kao parametri — tako modul
+ *  ne mora da zna odakle dolaze, a u testovima možemo da podmetnemo lažne
+ *  (dependency injection).
+ */
+'use strict';
+
+const path = require('node:path');
+
+/**
+ * Da li poruka dolazi iz NAŠE stranice? Aplikacija učitava samo lokalni
+ * index.html (file://) i blokira navigaciju, pa je ovo dodatni sloj zaštite
+ * ako bi neka strana stranica ikada bila učitana.
+ */
+function isTrustedSender(event) {
+  const url = event && event.senderFrame && event.senderFrame.url;
+  return typeof url === 'string' && url.startsWith('file:');
+}
+
+/**
+ * @param {object} deps
+ * @param {Electron.IpcMain} deps.ipcMain
+ * @param {Electron.Dialog} deps.dialog
+ * @param {() => Electron.BrowserWindow|null} deps.getWindow
+ * @param {import('./workspace').Workspace} deps.workspace
+ * @param {import('./java-toolchain').JavaToolchain} deps.toolchain
+ * @param {object} deps.appInfo                     statične informacije o aplikaciji
+ * @param {(dirty: boolean) => void} deps.onDirtyChanged
+ * @param {(enabled: boolean) => void} deps.onVimStateChanged
+ */
+function registerIpcHandlers(deps) {
+  const { ipcMain, dialog, getWindow, workspace, toolchain, appInfo, onDirtyChanged, onVimStateChanged } = deps;
+  // Poslednji folder iz dijaloga. Od Electron 43 dijalog bez defaultPath otvara
+  // "Downloads", pa sami pamtimo gde je korisnik bio.
+  let lastDirectory = appInfo.examplesDir;
+
+  /** ipcMain.handle sa proverom pošiljaoca. Bačena greška stiže u renderer kao odbijen Promise. */
+  const handle = (channel, fn) =>
+    ipcMain.handle(channel, async (event, ...args) => {
+      if (!isTrustedSender(event)) throw new Error(`IPC poziv '${channel}' iz nepoznatog izvora je odbijen.`);
+      return fn(...args);
+    });
+  /** ipcMain.on sa proverom pošiljaoca (za jednosmerne poruke). */
+  const on = (channel, fn) =>
+    ipcMain.on(channel, (event, ...args) => {
+      if (isTrustedSender(event)) fn(...args);
+    });
+
+  // ---- Informacije o aplikaciji -------------------------------------------------
+  handle('app:get-info', () => appInfo);
+
+  // ---- Dijalozi (korisnik bira — tek tada main proces DOZVOLJAVA putanju) --------
+  handle('dialog:open-folder', async () => {
+    const result = await dialog.showOpenDialog(getWindow(), {
+      title: 'Otvori folder',
+      defaultPath: lastDirectory,
+      properties: ['openDirectory'],
+    });
+    if (result.canceled || result.filePaths.length === 0) return null;
+    const dir = result.filePaths[0];
+    workspace.allowDirectory(dir);
+    lastDirectory = dir;
+    return { path: dir, name: path.basename(dir) || dir };
+  });
+
+  handle('dialog:open-file', async () => {
+    const result = await dialog.showOpenDialog(getWindow(), {
+      title: 'Otvori fajl',
+      defaultPath: lastDirectory,
+      properties: ['openFile'],
+      filters: [
+        { name: 'Java', extensions: ['java'] },
+        { name: 'Svi fajlovi', extensions: ['*'] },
+      ],
+    });
+    if (result.canceled || result.filePaths.length === 0) return null;
+    const file = result.filePaths[0];
+    workspace.allowFile(file);
+    lastDirectory = path.dirname(file);
+    return { path: file, content: await workspace.readTextFile(file) };
+  });
+
+  handle('dialog:save-as', async (suggestedName, content) => {
+    const result = await dialog.showSaveDialog(getWindow(), {
+      title: 'Sačuvaj kao',
+      defaultPath: path.join(lastDirectory, String(suggestedName || 'Main.java')),
+      filters: [
+        { name: 'Java', extensions: ['java'] },
+        { name: 'Svi fajlovi', extensions: ['*'] },
+      ],
+    });
+    if (result.canceled || !result.filePath) return null;
+    workspace.allowFile(result.filePath);
+    lastDirectory = path.dirname(result.filePath);
+    await workspace.writeTextFile(result.filePath, content);
+    return result.filePath;
+  });
+
+  // ---- Fajl sistem (samo unutar dozvoljenih putanja — vidi workspace.js) ---------
+  handle('fs:read-directory', (dir) => workspace.listDirectory(dir));
+  handle('fs:read-file', (file) => workspace.readTextFile(file));
+  handle('fs:write-file', (file, content) => workspace.writeTextFile(file, content));
+
+  // ---- Java -----------------------------------------------------------------------
+  handle('java:detect', (refresh) => toolchain.detect({ refresh: !!refresh }));
+
+  handle('java:check', (file) => toolchain.check(workspace.assertAllowed(file)));
+
+  handle('java:run', (file) => {
+    const target = workspace.assertAllowed(file);
+    return toolchain.run(target, (event) => {
+      // Događaji stižu dok program radi -> šaljemo ih prozoru (varijanta 3).
+      const win = getWindow();
+      if (win && !win.isDestroyed()) win.webContents.send('java:run-event', event);
+    });
+  });
+
+  on('java:stop', () => toolchain.stop());
+  on('java:stdin', (text) => {
+    if (typeof text === 'string') toolchain.writeStdin(text);
+  });
+  on('java:stdin-close', () => toolchain.closeStdin());
+
+  // ---- Stanje prozora ---------------------------------------------------------------
+  on('app:set-dirty', (dirty) => onDirtyChanged(!!dirty));
+  on('app:vim-state', (enabled) => onVimStateChanged(!!enabled));
+}
+
+module.exports = { registerIpcHandlers, isTrustedSender };
