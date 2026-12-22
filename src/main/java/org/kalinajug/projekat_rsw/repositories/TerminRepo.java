@@ -10,8 +10,6 @@ import java.util.List;
 
 public interface TerminRepo extends JpaRepository<Termin, Long> {
     List<Termin> findByRokId(Long rokId);
-
-
     @Query("SELECT DISTINCT t FROM Termin t LEFT JOIN FETCH t.listePrijavljenih LEFT JOIN FETCH t.grupe")
     List<Termin> findAllWithListaPrijavljenih();
 

@@ -15,10 +15,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class GrupaService{
-    //existsbyterminidandbrojgrupe
 
     private final GrupaRepo grupaRepo;
-    private final TerminRepo terminRepo;
+    private final TerminRepo terminRepo; //manytoone veza
 
     @Transactional
     public Grupa save(Long terminId, Integer brojGrupe){
