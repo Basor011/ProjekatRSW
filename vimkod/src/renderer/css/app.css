@@ -597,3 +597,12 @@ body.presenter .output-log { font-size: 17px; }
 ::-webkit-scrollbar-thumb { background: rgba(102, 92, 84, 0.6); border-radius: 5px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(124, 111, 100, 0.8); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- Prijava ---- */
+.codicon-account::before { content: '\eb99'; }
+.login { width: 320px; border: 1px solid var(--bg3); border-radius: 8px; background: var(--bg); color: var(--fg); }
+.login input { display: block; width: 100%; margin-bottom: 8px; padding: 6px; background: var(--bg-hard); color: var(--fg); border: 1px solid var(--bg2); border-radius: 4px; }
+.login p { color: var(--red); min-height: 1.4em; }
+.codicon-cloud-download::before { content: '\eac2'; }
+.login p.info { color: var(--fg4); min-height: 0; }
+.codicon-cloud-upload::before { content: '\eac3'; }

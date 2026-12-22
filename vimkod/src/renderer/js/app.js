@@ -25,7 +25,7 @@
     const api = window.electronAPI;
     if (!api) {
       throw new Error(
-        'window.electronAPI ne postoji — preload skripta nije učitana.\n' +
+          'window.electronAPI ne postoji — preload skripta nije učitana.\n' +
           'Proverite src/preload/preload.js i konzolu u DevTools-u (F12).',
       );
     }
@@ -89,6 +89,8 @@
       editor.focus();
     };
 
+    app.login = new VK.LoginView({ api });
+    app.task = new VK.TaskView({ api, login: app.login, documents, explorer, layout });
     registerCommands(app);
     registerEditorActions(app);
     wireButtons(app);
@@ -145,28 +147,28 @@
     });
     reg('file.openExamples', 'Otvori folder sa primerima', () => explorer.setRoot(info.examplesDir, 'primeri'));
     reg(
-      'file.openByName',
-      'Otvori fajl po imenu (:e)',
-      async (name) => {
-        if (!name) return VK.commands.execute('file.open');
-        const active = documents.active && documents.active.path;
-        const candidates = [
-          explorer.findFile(name),
-          active ? VK.joinPath(VK.dirname(active), name) : null,
-          explorer.root ? VK.joinPath(explorer.root.path, name) : null,
-          name,
-        ].filter(Boolean);
-        for (const candidate of candidates) {
-          try {
-            return await documents.open(candidate);
-          } catch {
-            /* probaj sledeću putanju */
+        'file.openByName',
+        'Otvori fajl po imenu (:e)',
+        async (name) => {
+          if (!name) return VK.commands.execute('file.open');
+          const active = documents.active && documents.active.path;
+          const candidates = [
+            explorer.findFile(name),
+            active ? VK.joinPath(VK.dirname(active), name) : null,
+            explorer.root ? VK.joinPath(explorer.root.path, name) : null,
+            name,
+          ].filter(Boolean);
+          for (const candidate of candidates) {
+            try {
+              return await documents.open(candidate);
+            } catch {
+              /* probaj sledeću putanju */
+            }
           }
-        }
-        VK.toast(`E484: fajl "${name}" nije pronađen u otvorenom folderu.`, 'warning');
-        return undefined;
-      },
-      { palette: false },
+          VK.toast(`E484: fajl "${name}" nije pronađen u otvorenom folderu.`, 'warning');
+          return undefined;
+        },
+        { palette: false },
     );
     reg('file.save', 'Sačuvaj', () => documents.save());
     reg('file.saveAs', 'Sačuvaj kao…', () => documents.saveAs());
@@ -233,6 +235,10 @@
       return lint.checkWithJavac(doc);
     });
 
+    // --- Student -------------------------------------------------------------------------
+    reg('task.download', 'Preuzmi zadatak…', () => app.task.open());
+    reg('task.submit', 'Predaj rešenje', () => app.task.submit());
+
     // --- Pomoć --------------------------------------------------------------------------
     reg('help.checkEnvironment', 'Provera okruženja', async () => {
       panel.show('output');
@@ -273,6 +279,8 @@
     const on = (id, commandId) => VK.$(id).addEventListener('click', () => VK.commands.execute(commandId));
     on('act-explorer', 'view.toggleSidebar');
     on('act-run', 'run.start');
+    on('act-task', 'task.download');
+    on('act-submit', 'task.submit');
     on('act-problems', 'view.showProblems');
     on('act-presenter', 'view.presenterMode');
     on('act-help', 'help.shortcuts');
@@ -293,8 +301,8 @@
     loading.hidden = false;
     loading.classList.add('error');
     VK.$('loading-text').replaceChildren(
-      VK.el('b', { text: 'VimKod nije mogao da se pokrene.' }),
-      VK.el('pre', { text: VK.errorMessage(err) }),
+        VK.el('b', { text: 'VimKod nije mogao da se pokrene.' }),
+        VK.el('pre', { text: VK.errorMessage(err) }),
     );
     const api = window.electronAPI;
     if (api && api.reportSmoke) {

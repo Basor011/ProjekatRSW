@@ -60,6 +60,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setDirty: (dirty) => ipcRenderer.send('app:set-dirty', !!dirty),
   setVimState: (enabled) => ipcRenderer.send('app:vim-state', !!enabled),
 
+  // --- server ----------------------------------------------------------------------
+  login: (email, lozinka) => ipcRenderer.invoke('api:login', email, lozinka),
+  logout: () => ipcRenderer.invoke('api:logout'),
+  downloadTask: (terminId, brGrupe) => ipcRenderer.invoke('task:download', terminId, brGrupe),
+  submitTask: (folderPath) => ipcRenderer.invoke('task:submit', folderPath),
+
   // --- smoke test ------------------------------------------------------------------
   reportSmoke: (report) => ipcRenderer.send('smoke:report', report),
 });

@@ -131,6 +131,7 @@ registerIpcHandlers({
   getWindow: () => mainWindow,
   workspace,
   toolchain,
+  tasksDir: path.join(app.getPath('documents'), 'VimKod'),
   appInfo: {
     examplesDir: EXAMPLES_DIR,
     platform: process.platform,

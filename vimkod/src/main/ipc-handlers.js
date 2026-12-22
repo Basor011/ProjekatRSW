@@ -26,6 +26,9 @@
 'use strict';
 
 const path = require('node:path');
+const os = require('node:os');
+const apiClient = require('./api-client');
+const { createTaskService } = require('./task-service');
 
 /**
  * Da li poruka dolazi iz NAŠE stranice? Aplikacija učitava samo lokalni
@@ -50,21 +53,22 @@ function isTrustedSender(event) {
  */
 function registerIpcHandlers(deps) {
   const { ipcMain, dialog, getWindow, workspace, toolchain, appInfo, onDirtyChanged, onVimStateChanged } = deps;
+  const tasks = createTaskService({ request: apiClient.request, baseDir: deps.tasksDir || path.join(os.homedir(), 'VimKod') });
   // Poslednji folder iz dijaloga. Od Electron 43 dijalog bez defaultPath otvara
   // "Downloads", pa sami pamtimo gde je korisnik bio.
   let lastDirectory = appInfo.examplesDir;
 
   /** ipcMain.handle sa proverom pošiljaoca. Bačena greška stiže u renderer kao odbijen Promise. */
   const handle = (channel, fn) =>
-    ipcMain.handle(channel, async (event, ...args) => {
-      if (!isTrustedSender(event)) throw new Error(`IPC poziv '${channel}' iz nepoznatog izvora je odbijen.`);
-      return fn(...args);
-    });
+      ipcMain.handle(channel, async (event, ...args) => {
+        if (!isTrustedSender(event)) throw new Error(`IPC poziv '${channel}' iz nepoznatog izvora je odbijen.`);
+        return fn(...args);
+      });
   /** ipcMain.on sa proverom pošiljaoca (za jednosmerne poruke). */
   const on = (channel, fn) =>
-    ipcMain.on(channel, (event, ...args) => {
-      if (isTrustedSender(event)) fn(...args);
-    });
+      ipcMain.on(channel, (event, ...args) => {
+        if (isTrustedSender(event)) fn(...args);
+      });
 
   // ---- Informacije o aplikaciji -------------------------------------------------
   handle('app:get-info', () => appInfo);
@@ -140,6 +144,17 @@ function registerIpcHandlers(deps) {
     if (typeof text === 'string') toolchain.writeStdin(text);
   });
   on('java:stdin-close', () => toolchain.closeStdin());
+
+  // ---- Server (token ostaje u main procesu) ---------------------------------------
+  handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
+  handle('api:logout', () => apiClient.logout());
+
+  // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
+  handle('task:download', async (terminId, brGrupe) => {
+    const result = await tasks.download(terminId, brGrupe);
+    workspace.allowDirectory(result.path); // tek sada renderer sme da čita i piše u taj folder
+    return result;
+  });
 
   // ---- Stanje prozora ---------------------------------------------------------------
   on('app:set-dirty', (dirty) => onDirtyChanged(!!dirty));
