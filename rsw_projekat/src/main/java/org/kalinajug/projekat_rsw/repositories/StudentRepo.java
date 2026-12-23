@@ -16,4 +16,6 @@ public interface StudentRepo extends JpaRepository<Student, Long> {
 
     @Query("select s from Student s where s.id = :studentId")
     Optional<Student> findByIdOptional(@Param("studentId") Long studentId);
+
+    List<Student> findBySmerIgnoreCaseAndBrIndeksaAndGodinaUpisa(String smer, Integer brIndeksa, Integer godinaUpisa);
 }

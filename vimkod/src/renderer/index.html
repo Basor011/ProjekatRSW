@@ -48,6 +48,7 @@
     <button id="act-run" class="activity-item" title="Pokreni Java program (F5)"><i class="codicon codicon-play"></i></button>
     <button id="act-task" class="activity-item" title="Preuzmi zadatak (student)"><i class="codicon codicon-cloud-download"></i></button>
     <button id="act-submit" class="activity-item" title="Predaj rešenje (student)"><i class="codicon codicon-cloud-upload"></i></button>
+    <button id="act-teacher" class="activity-item" title="Zadaci i spisak (nastavnik)"><i class="codicon codicon-new-file"></i></button>
     <button id="act-problems" class="activity-item" title="Problemi (Ctrl+Shift+M)"><i class="codicon codicon-warning"></i></button>
     <div class="activity-spacer"></div>
     <button id="act-account" class="activity-item" title="Prijava na server"><i class="codicon codicon-account"></i></button>
@@ -188,8 +189,8 @@
   <form id="task-form">
     <h3>Prijava na polaganje</h3>
     <p id="task-user" class="info"></p>
-    <input id="task-termin" type="number" min="1" step="1" placeholder="ID termina" required>
-    <input id="task-grupa" type="number" min="1" step="1" placeholder="Broj grupe" required>
+    <select id="task-termin" required></select>
+    <select id="task-grupa" required></select>
     <p id="task-message" role="alert"></p>
     <div>
       <button type="submit" id="task-submit" class="text-button">Preuzmi zadatak</button>
@@ -228,6 +229,7 @@
 <script src="js/run/run-controller.js"></script>
 <script src="js/ui/login.js"></script>
 <script src="js/ui/task.js"></script>
+<script src="js/ui/teacher.js"></script>
 <script src="js/smoke.js"></script>
 <script src="js/app.js"></script>
 </body>

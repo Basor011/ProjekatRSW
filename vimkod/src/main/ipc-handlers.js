@@ -29,6 +29,8 @@ const path = require('node:path');
 const os = require('node:os');
 const apiClient = require('./api-client');
 const { createTaskService } = require('./task-service');
+const { registerTeacherHandlers } = require('./teacher-service');
+const { createSubmissionService } = require('./submission-service');
 
 /**
  * Da li poruka dolazi iz NAŠE stranice? Aplikacija učitava samo lokalni
@@ -53,6 +55,7 @@ function isTrustedSender(event) {
  */
 function registerIpcHandlers(deps) {
   const { ipcMain, dialog, getWindow, workspace, toolchain, appInfo, onDirtyChanged, onVimStateChanged } = deps;
+  const submissions = createSubmissionService({ request: apiClient.request });
   const tasks = createTaskService({ request: apiClient.request, baseDir: deps.tasksDir || path.join(os.homedir(), 'VimKod') });
   // Poslednji folder iz dijaloga. Od Electron 43 dijalog bez defaultPath otvara
   // "Downloads", pa sami pamtimo gde je korisnik bio.
@@ -148,6 +151,7 @@ function registerIpcHandlers(deps) {
   // ---- Server (token ostaje u main procesu) ---------------------------------------
   handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
   handle('api:logout', () => apiClient.logout());
+  registerTeacherHandlers(handle, apiClient.request, workspace);
 
   // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
   handle('task:download', async (terminId, brGrupe) => {
@@ -155,6 +159,10 @@ function registerIpcHandlers(deps) {
     workspace.allowDirectory(result.path); // tek sada renderer sme da čita i piše u taj folder
     return result;
   });
+
+  // ---- Student: predaja rešenja (folder -> ZIP -> server) ---------------------------
+  // Folder mora da bude dozvoljen (preuzet ili otvoren kroz dijalog); meta fajl proverava servis.
+  handle('task:submit', (folder) => submissions.submit(workspace.assertAllowed(folder)));
 
   // ---- Stanje prozora ---------------------------------------------------------------
   on('app:set-dirty', (dirty) => onDirtyChanged(!!dirty));

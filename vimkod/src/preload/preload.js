@@ -63,6 +63,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- server ----------------------------------------------------------------------
   login: (email, lozinka) => ipcRenderer.invoke('api:login', email, lozinka),
   logout: () => ipcRenderer.invoke('api:logout'),
+  activeTerms: () => ipcRenderer.invoke('task:terms'),
+  teacher: Object.fromEntries(
+      ['subjects', 'periods', 'terms', 'groups', 'students', 'add-students', 'add-task'].map((name) => [
+        name.replace(/-(\w)/g, (_, c) => c.toUpperCase()),
+        (...args) => ipcRenderer.invoke(`teacher:${name}`, ...args),
+      ]),
+  ),
   downloadTask: (terminId, brGrupe) => ipcRenderer.invoke('task:download', terminId, brGrupe),
   submitTask: (folderPath) => ipcRenderer.invoke('task:submit', folderPath),
 

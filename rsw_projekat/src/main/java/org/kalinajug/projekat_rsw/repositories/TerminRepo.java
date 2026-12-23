@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface TerminRepo extends JpaRepository<Termin, Long> {
     List<Termin> findByRokId(Long rokId);
+    List<Termin> findByPocetakLessThanEqualAndKrajGreaterThanEqual(java.time.LocalDateTime a, java.time.LocalDateTime b);
 
 
     @Query("SELECT DISTINCT t FROM Termin t LEFT JOIN FETCH t.listePrijavljenih LEFT JOIN FETCH t.grupe")

@@ -90,6 +90,7 @@
     };
 
     app.login = new VK.LoginView({ api });
+    app.teacher = new VK.TeacherView({ api, login: app.login, documents, explorer });
     app.task = new VK.TaskView({ api, login: app.login, documents, explorer, layout });
     registerCommands(app);
     registerEditorActions(app);

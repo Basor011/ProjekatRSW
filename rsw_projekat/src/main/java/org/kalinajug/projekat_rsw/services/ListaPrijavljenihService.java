@@ -30,11 +30,13 @@ public class ListaPrijavljenihService {
     public RezultatUnosa unesiSpisak(Long terminId, List<String> emailovi){
         Termin termin = terminRepo.findById(terminId).orElseThrow(() -> new ResourceNotFoundException("Ne postoji termin sa id: " + terminId));
 
-        List<String> distinct = emailovi.stream().map(String::trim).map(String::toLowerCase).distinct().toList();
-
-        Map<String, Student> studenti = studentRepo.findByEmailInIgnoreCase(distinct).stream().collect(Collectors.toMap(s -> s.getEmail().toLowerCase(), Function.identity(), (a, b) -> a));
-
-        List<String> nepronadjeni = distinct.stream().filter(e -> !studenti.containsKey(e)).toList();
+        Map<Long, Student> studenti = new java.util.LinkedHashMap<>();
+        List<String> nepronadjeni = new ArrayList<>();
+        for (String stavka : emailovi.stream().map(String::trim).filter(s -> !s.isEmpty()).distinct().toList()) {
+            List<Student> nadjeni = nadji(stavka);
+            if (nadjeni.size() == 1) studenti.put(nadjeni.get(0).getId(), nadjeni.get(0));
+            else nepronadjeni.add(stavka);
+        }
 
         List<ListaPrijavljenih> zaCuvanje = new ArrayList<>();
         int vecPrijavljeni = 0;
@@ -50,5 +52,17 @@ public class ListaPrijavljenihService {
         }
         listaPrijavljenihRepo.saveAll(zaCuvanje);
         return new RezultatUnosa(zaCuvanje.size(), vecPrijavljeni, nepronadjeni);
+    }
+
+    private static final java.util.regex.Pattern INDEKS =
+            java.util.regex.Pattern.compile("([A-Za-z]+)[\\s-]*(\\d{1,4})\\s*/\\s*(\\d{4}|\\d{2})");
+
+    private List<Student> nadji(String stavka) {
+        if (stavka.contains("@")) return studentRepo.findByEmailInIgnoreCase(List.of(stavka.toLowerCase()));
+        var m = INDEKS.matcher(stavka);
+        if (!m.matches()) return List.of();
+        int godina = Integer.parseInt(m.group(3));
+        if (godina < 100) godina += 2000;
+        return studentRepo.findBySmerIgnoreCaseAndBrIndeksaAndGodinaUpisa(m.group(1), Integer.parseInt(m.group(2)), godina);
     }
 }

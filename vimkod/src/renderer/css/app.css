@@ -606,3 +606,8 @@ body.presenter .output-log { font-size: 17px; }
 .codicon-cloud-download::before { content: '\eac2'; }
 .login p.info { color: var(--fg4); min-height: 0; }
 .codicon-cloud-upload::before { content: '\eac3'; }
+.login select, .login textarea { display: block; width: 100%; margin-bottom: 8px; padding: 6px; background: var(--bg-hard); color: var(--fg); border: 1px solid var(--bg2); border-radius: 4px; }
+.login.wide { width: 460px; }
+.login .row { display: flex; gap: 8px; align-items: start; }
+.login input[type='checkbox'] { display: inline; width: auto; margin: 0 4px 8px 0; }
+.login #t-message { color: var(--yellow); }
