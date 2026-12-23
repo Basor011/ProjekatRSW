@@ -1,0 +1,30 @@
+<dialog id="login-dialog" class="login">
+    <form id="login-form">
+        <h3>Prijava</h3>
+        <input id="login-email" type="email" placeholder="Email" required>
+        <input id="login-password" type="password" placeholder="Lozinka" required>
+        <p id="login-message" role="alert"></p>
+        <div>
+            <button type="submit" class="text-button">Prijavi se</button>
+            <button type="button" id="login-cancel" class="text-button">Zatvori</button>
+            <button type="button" id="login-logout" class="text-button" hidden>Odjavi se</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="task-dialog" class="login">
+    <form id="task-form">
+        <h3>Prijava na polaganje</h3>
+        <p id="task-user" class="info"></p>
+        <select id="task-termin" required></select>
+        <select id="task-grupa" required></select>
+        <p id="task-message" role="alert"></p>
+        <div>
+            <button type="submit" id="task-submit" class="text-button">Preuzmi zadatak</button>
+            <button type="button" id="task-cancel" class="text-button">Zatvori</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="keys-overlay" class="keys-overlay" aria-hidden="true"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
