@@ -1,0 +1,76 @@
+<header>
+  <h1>Monitoring</h1>
+  <button type="button" class="sporedno" (click)="auth.logout()">Odjava</button>
+</header>
+
+<main>
+  <label for="termin">Termin</label>
+  <select id="termin" (change)="izaberi(+$any($event.target).value)">
+    @for (t of termini(); track t.id) {
+      <option [value]="t.id" [selected]="t.id === terminId()">
+        {{ t.predmet }} · {{ t.rok }} · {{ t.pocetak | date: 'd.M. HH:mm' }}
+      </option>
+    }
+  </select>
+
+  @if (greska()) {
+    <p class="greska" role="alert">
+      {{ greska() }}
+      @if (!termini().length) {
+        <button type="button" class="sporedno" (click)="ucitajTermine()">Pokušaj ponovo</button>
+      }
+    </p>
+  }
+
+  @if (termin(); as t) {
+    <p class="info">
+      {{ t.tip === 'ISPIT' ? 'Ispit' : 'Kolokvijum' }},
+      {{ t.pocetak | date: 'HH:mm' }}–{{ t.kraj | date: 'HH:mm' }} · <strong>{{ stanjeTermina() }}</strong>
+      @if (osvezeno(); as o) {
+        <br />Osveženo u {{ o | date: 'HH:mm:ss' }}
+      }
+    </p>
+  }
+
+  @if (statistika(); as s) {
+    <section class="statistika">
+      <div class="kartica"><span>Prijavljeno</span><b>{{ s.prijavljeno }}</b></div>
+      <div class="kartica"><span>Preuzelo</span><b>{{ s.preuzelo }}</b></div>
+      <div class="kartica"><span>Predalo</span><b>{{ s.predalo }}</b></div>
+      <div class="kartica">
+        <span>Prosečna izrada</span>
+        <b>{{ s.prosecnoMinuta === null ? '–' : (s.prosecnoMinuta | number: '1.0-0') + ' min' }}</b>
+      </div>
+    </section>
+
+    <nav class="filteri">
+      <button type="button" [class.aktivan]="filter() === 'svi'" (click)="filter.set('svi')">Svi</button>
+      <button type="button" [class.aktivan]="filter() === 'uIzradi'" (click)="filter.set('uIzradi')">
+        Bez predaje
+      </button>
+      <button type="button" [class.aktivan]="filter() === 'predali'" (click)="filter.set('predali')">Predali</button>
+    </nav>
+
+    <ul class="studenti">
+      @for (st of prikazani(); track st.studentId) {
+        <li class="kartica">
+          <div class="ko">
+            <strong>{{ st.prezime }} {{ st.ime }}</strong>
+            <small>Indeks {{ st.brIndexa ?? '–' }}</small>
+          </div>
+          <span class="status" [class.predat]="st.predato" [class.kasni]="!st.predato && zavrsen()">
+            {{ st.predato ? 'Predat rad' : zavrsen() ? 'Nije predao' : 'U izradi' }}
+          </span>
+          <small class="vreme">
+            Preuzeto {{ st.preuzeto | date: 'HH:mm' }}
+            @if (st.predato) {
+              · predato {{ st.predato | date: 'HH:mm' }} · {{ st.minuta }} min
+            }
+          </small>
+        </li>
+      } @empty {
+        <li class="prazno">Nema studenata za prikaz.</li>
+      }
+    </ul>
+  }
+</main>
