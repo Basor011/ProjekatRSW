@@ -2,8 +2,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, exhaustMap, filter, switchMap, timer } from 'rxjs';
-import { AuthService } from '../../../../Downloads/monitoring-web/monitoring-web/src/app/auth.service';
-import { MonitoringService, RedStudenta, Statistika, Termin } from '../../../../Downloads/monitoring-web/monitoring-web/src/app/monitoring.service';
+import { AuthService } from './auth.service';
+import { MonitoringService, RedStudenta, Statistika, Termin } from './monitoring.service';
 
 const OSVEZAVANJE_MS = 5000;
 
@@ -91,7 +91,9 @@ export class Monitoring {
         this.termini.set(lista);
         // podrazumevano biramo termin koji je u toku
         const sada = Date.now();
-        const aktivan = lista.find((t) => Date.parse(t.pocetak) <= sada && sada <= Date.parse(t.kraj));
+        const aktivan = lista.find(
+          (t) => Date.parse(t.pocetak) <= sada && sada <= Date.parse(t.kraj),
+        );
         const izabran = aktivan ?? lista[0];
         if (izabran) this.izaberi(izabran.id);
       },

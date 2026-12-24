@@ -1,12 +1,13 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { AuthService } from './auth.service';
+import { Login } from './login';
+import { Monitoring } from './monitoring';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [Login, Monitoring],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('monitoring-web');
+  auth = inject(AuthService);
 }
