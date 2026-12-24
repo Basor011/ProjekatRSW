@@ -30,6 +30,10 @@ function registerTeacherHandlers(handle, request, workspace, baseDir) {
         await fsp.rm(dir, { recursive: true, force: true }); // uvek poslednja predata verzija
         await fsp.mkdir(dir, { recursive: true });
         extractZip(zip, dir);
+        // Posle raspakivanja, da student ne moze iz ZIP-a da podmetne tudji ID.
+        await fsp.writeFile(path.join(dir, '.vimkod-resenje.json'), JSON.stringify({
+            predatiId: r.predatiId, ime: r.ime, prezime: r.prezime, brIndeksa: r.brIndeksa, poeni: r.poeni,
+        }));
         workspace.allowDirectory(dir);
         return { path: dir, name, openFile: findMainFile(dir) };
     });

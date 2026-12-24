@@ -21,6 +21,17 @@
     <button type="button" id="t-close" class="text-button">Zatvori</button>
 </dialog>
 
+<dialog id="grade-dialog" class="login">
+    <form id="g-form">
+        <h3>Oceni otvoren rad</h3>
+        <p id="g-title" class="info"></p>
+        <input id="g-points" type="number" min="0" step="0.5" placeholder="Poeni" required>
+        <p id="g-message" role="alert"></p>
+        <button type="submit" class="text-button">Sačuvaj poene</button>
+        <button type="button" id="g-close" class="text-button">Zatvori</button>
+    </form>
+</dialog>
+
 <dialog id="review-dialog" class="login wide">
     <h3>Rešenja i ocenjivanje</h3>
     <select id="r-subject"></select><select id="r-period"></select>

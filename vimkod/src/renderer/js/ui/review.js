@@ -5,8 +5,14 @@
 
     VK.ReviewView = class ReviewView {
         constructor({ api, login, documents, explorer, layout }) {
-            Object.assign(this, { api: api.teacher, login, documents, explorer, layout, rows: [] });
+            Object.assign(this, { files: api, api: api.teacher, login, documents, explorer, layout, rows: [] });
             const $ = VK.$;
+            $('act-grade').addEventListener('click', () => this.openGrade());
+            $('g-close').addEventListener('click', () => $('grade-dialog').close());
+            $('g-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this._gradeCurrent();
+            });
             this.dialog = $('review-dialog');
             $('act-review').addEventListener('click', () => this.open());
             $('r-close').addEventListener('click', () => this.dialog.close());
@@ -34,6 +40,47 @@
                 VK.fillSelect(VK.$('r-subject'), 'Predmet', (await this.api.subjects()).map((s) => [s.id, s.naziv]));
                 await this._periods();
             });
+        }
+
+        async openGrade() {
+            if (this.login.user?.uloga !== 'NASTAVNIK') return VK.toast('Prijavite se kao nastavnik.', 'warning');
+            this.current = await this._findCurrent();
+            if (!this.current) return VK.toast('Otvoreni fajl ili folder nije preuzeto rešenje. Preuzmite ga preko „Rešenja i ocenjivanje”.', 'warning', 7000);
+            const { meta } = this.current;
+            VK.$('g-title').textContent = `#${meta.predatiId} · ${meta.prezime} ${meta.ime} (${meta.brIndeksa})`;
+            VK.$('g-points').value = meta.poeni ?? '';
+            VK.$('g-message').textContent = '';
+            VK.$('grade-dialog').showModal();
+            return undefined;
+        }
+
+        /** Folder rešenja se čita iz putanje (resenja/termin-X/grupa-Y/ime), bez probanja po roditeljima. */
+        async _findCurrent() {
+            const pattern = /^(.*[\\/]resenja[\\/]termin-\d+[\\/]grupa-\d+[\\/][^\\/]+)(?=[\\/]|$)/;
+            for (const path of [this.documents.active?.path, this.explorer.root?.path]) {
+                const match = path && pattern.exec(path);
+                if (!match) continue;
+                const file = VK.joinPath(match[1], '.vimkod-resenje.json');
+                try {
+                    return { file, meta: JSON.parse(await this.files.readFile(file)) };
+                } catch {
+                    /* rešenje preuzeto pre nego što je ID počeo da se zapisuje */
+                }
+            }
+            return null;
+        }
+
+        async _gradeCurrent() {
+            const { file, meta } = this.current;
+            try {
+                await this.api.grade(meta.predatiId, VK.$('g-points').value);
+                meta.poeni = Number(VK.$('g-points').value);
+                await this.files.writeFile(file, JSON.stringify(meta));
+                VK.$('grade-dialog').close();
+                VK.toast(`Sačuvano: #${meta.predatiId} ${meta.prezime} ${meta.ime}, ${meta.poeni}`, 'success');
+            } catch (err) {
+                VK.$('g-message').textContent = VK.errorMessage(err);
+            }
         }
 
         async _periods() {
