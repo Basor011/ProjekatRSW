@@ -1,12 +1,13 @@
 <nav class="activity-bar" aria-label="Glavne akcije">
-    <button id="act-explorer" class="activity-item active" title="Explorer (Ctrl+Shift+E)"><i class="codicon codicon-files"></i></button>
-    <button id="act-run" class="activity-item" title="Pokreni Java program (F5)"><i class="codicon codicon-play"></i></button>
-    <button id="act-task" class="activity-item" title="Preuzmi zadatak (student)"><i class="codicon codicon-cloud-download"></i></button>
-    <button id="act-submit" class="activity-item" title="Predaj rešenje (student)"><i class="codicon codicon-cloud-upload"></i></button>
-    <button id="act-teacher" class="activity-item" title="Zadaci i spisak (nastavnik)"><i class="codicon codicon-new-file"></i></button>
-    <button id="act-problems" class="activity-item" title="Problemi (Ctrl+Shift+M)"><i class="codicon codicon-warning"></i></button>
+    <button id="act-explorer" data-roles="STUDENT NASTAVNIK" hidden class="activity-item active" title="Explorer (Ctrl+Shift+E)"><i class="codicon codicon-files"></i></button>
+    <button id="act-run" data-roles="STUDENT NASTAVNIK" hidden class="activity-item" title="Pokreni Java program (F5)"><i class="codicon codicon-play"></i></button>
+    <button id="act-task" data-roles="STUDENT" hidden class="activity-item" title="Preuzmi zadatak (student)"><i class="codicon codicon-cloud-download"></i></button>
+    <button id="act-submit" data-roles="STUDENT" hidden class="activity-item" title="Predaj rešenje (student)"><i class="codicon codicon-cloud-upload"></i></button>
+    <button id="act-teacher" data-roles="NASTAVNIK" hidden class="activity-item" title="Zadaci i spisak (nastavnik)"><i class="codicon codicon-new-file"></i></button>
+    <button id="act-review" data-roles="NASTAVNIK" hidden class="activity-item" title="Rešenja i ocenjivanje (nastavnik)"><i class="codicon codicon-pass"></i></button>
+    <button id="act-problems" data-roles="STUDENT NASTAVNIK" hidden class="activity-item" title="Problemi (Ctrl+Shift+M)"><i class="codicon codicon-warning"></i></button>
     <div class="activity-spacer"></div>
     <button id="act-account" class="activity-item" title="Prijava na server"><i class="codicon codicon-account"></i></button>
-    <button id="act-presenter" class="activity-item" title="Prezentacijski mod: veliki font + prikaz tastera (F9)"><i class="codicon codicon-screen-full"></i></button>
-    <button id="act-help" class="activity-item" title="Prečice i Vim komande"><i class="codicon codicon-keyboard"></i></button>
+    <button id="act-presenter" data-roles="STUDENT NASTAVNIK" hidden class="activity-item" title="Prezentacijski mod: veliki font + prikaz tastera (F9)"><i class="codicon codicon-screen-full"></i></button>
+    <button id="act-help" data-roles="STUDENT NASTAVNIK" hidden class="activity-item" title="Prečice i Vim komande"><i class="codicon codicon-keyboard"></i></button>
 </nav>

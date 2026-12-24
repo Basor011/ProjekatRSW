@@ -611,3 +611,8 @@ body.presenter .output-log { font-size: 17px; }
 .login .row { display: flex; gap: 8px; align-items: start; }
 .login input[type='checkbox'] { display: inline; width: auto; margin: 0 4px 8px 0; }
 .login #t-message { color: var(--yellow); }
+.login #r-list { max-height: 240px; overflow: auto; margin: 8px 0; }
+.login .solution { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.login .solution span { flex: 1; }
+.login .solution input { width: 80px; margin: 0; }
+.login #r-message { color: var(--yellow); }

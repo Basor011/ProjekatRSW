@@ -1,7 +1,10 @@
 // Nastavnicki pozivi (i lista aktivnih termina za studenta). Renderer ne bira putanju na serveru.
 'use strict';
 
+const path = require('node:path');
+const fsp = require('node:fs/promises');
 const { buildZip } = require('./submission-service');
+const { extractZip, findMainFile } = require('./task-service');
 
 const id = (v) => {
     const n = Number(v);
@@ -9,7 +12,28 @@ const id = (v) => {
     return n;
 };
 
-function registerTeacherHandlers(handle, request, workspace) {
+function registerTeacherHandlers(handle, request, workspace, baseDir) {
+    handle('teacher:solutions', (c) => request(`/api/resenja?${new URLSearchParams({
+        terminId: id(c.terminId), samoPredat: true, samoNeocenjen: !!c.samoNeocenjen,
+        ...(c.brGrupe ? { brGrupe: id(c.brGrupe) } : {}),
+    })}`).then((res) => res.json()));
+    handle('teacher:grade', async (predatiId, poeni) => {
+        const n = Number(poeni);
+        if (!Number.isFinite(n) || n < 0) throw new Error('Poeni moraju biti broj od 0 naviše.');
+        await request(`/api/ocenjivanje/${id(predatiId)}/poeni?poeni=${n}`, { method: 'PUT' });
+    });
+    handle('teacher:open-solution', async (terminId, r) => {
+        const zip = Buffer.from(await (await request(`/api/resenja/${id(r.predatiId)}/preuzmi`)).arrayBuffer());
+        const who = `${r.prezime}_${r.ime}_${r.brIndeksa}`.replace(/[^\p{L}\p{N}_]/gu, '');
+        const name = `${who}_${id(r.predatiId)}`;
+        const dir = path.join(baseDir, 'resenja', `termin-${id(terminId)}`, `grupa-${id(r.brojGrupe)}`, name);
+        await fsp.rm(dir, { recursive: true, force: true }); // uvek poslednja predata verzija
+        await fsp.mkdir(dir, { recursive: true });
+        extractZip(zip, dir);
+        workspace.allowDirectory(dir);
+        return { path: dir, name, openFile: findMainFile(dir) };
+    });
+
     const get = async (url) => (await request(url)).json();
     handle('task:terms', () => get('/api/preuzimanje/termini'));
     handle('teacher:subjects', () => get('/api/predmet/all'));
