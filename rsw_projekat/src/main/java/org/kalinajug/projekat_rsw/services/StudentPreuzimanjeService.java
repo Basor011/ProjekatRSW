@@ -26,7 +26,7 @@ public class StudentPreuzimanjeService {
     private final StudentRepo studentRepo;
     private final FileStorageService fileStorageService;
 
-    public record Preuzimanje(Resource file, String naziv, Long zadatakId){}
+    public record Preuzimanje(Resource file, String naziv){}
 
     @Transactional
     public Preuzimanje preuzmi(Long studentId, Long terminId, Integer brGrupe) {
@@ -42,13 +42,14 @@ public class StudentPreuzimanjeService {
         if(termin.getRok().isIspit() && !listaPrijavljenihRepo.existsByStudentIdAndTerminId(studentId, terminId)){
             throw new ConflictException("Student nije na spisku za polaganje");
         }
-        predatiZadatakRepo.findByStudentIdAndZadatakZaIzraduId(studentId, zadatak.getId()).orElseGet(()->{
+        PredatiZadatak predati = predatiZadatakRepo.findByStudentIdAndZadatakZaIzraduId(studentId, zadatak.getId()).orElseGet(()->{
             PredatiZadatak p = new PredatiZadatak();
             p.setStudent(studentRepo.getReferenceById(studentId));
             p.setZadatakZaIzradu(zadatak);
             p.setVremePreuzimanja(sada);
             return predatiZadatakRepo.save(p);
         });
-        return new Preuzimanje(fileStorageService.load(zadatak.getZadatakPath()), zadatak.getOriginalniNaziv(), zadatak.getId());
+        String putanja = predati.getResenjePath() != null ? predati.getResenjePath() : zadatak.getZadatakPath();
+        return new Preuzimanje(fileStorageService.load(putanja), zadatak.getOriginalniNaziv());
     }
 }

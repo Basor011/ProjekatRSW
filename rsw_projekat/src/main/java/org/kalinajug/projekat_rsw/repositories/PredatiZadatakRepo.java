@@ -14,7 +14,7 @@ public interface PredatiZadatakRepo extends JpaRepository<PredatiZadatak, Long> 
     Optional<PredatiZadatak> findByIdAndStudentId(Long id, Long studentId);
     List<PredatiZadatak>findByZadatakZaIzraduId(Long id);
     Optional<PredatiZadatak> findByStudentIdAndZadatakZaIzraduId(Long id, Long studentId);
-
+    List<PredatiZadatak> findByStudentIdAndVremePredajeIsNotNullOrderByVremePredajeDesc(Long studentId);
     long countByZadatakZaIzraduGrupaTerminId(Long terminId);
     long countByZadatakZaIzraduGrupaTerminIdAndVremePredajeNotNull(Long terminId);
     List<PredatiZadatak> findByZadatakZaIzraduGrupaTerminId(Long terminId);

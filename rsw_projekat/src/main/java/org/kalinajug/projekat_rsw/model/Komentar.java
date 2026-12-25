@@ -19,6 +19,7 @@ public class Komentar {
     private String path;
     private Integer pocetniRed;
     private Integer krajnjiRed;
+    @Column(length = 2000)
     private String tekst;           // u formatu pocetna linija, poslednja linija
 
     @ManyToOne(fetch = FetchType.LAZY)

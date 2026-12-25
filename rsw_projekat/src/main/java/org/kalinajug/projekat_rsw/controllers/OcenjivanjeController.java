@@ -1,6 +1,8 @@
 package org.kalinajug.projekat_rsw.controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.kalinajug.projekat_rsw.controllers.request.KomentarRequest;
 import org.kalinajug.projekat_rsw.controllers.response.KomentarResponse;
@@ -45,5 +47,12 @@ public class OcenjivanjeController {
         service.deleteKomentar(id);
         return ResponseEntity.noContent().build();
     }
+
+    public record KomentarIzmena(@NotBlank @Size(max = 2000) String komentar) {}
+    @PutMapping("/komentar/{id}")
+    public KomentarResponse izmeni(@PathVariable Long id, @RequestBody @Valid KomentarIzmena r) {
+        return Converters.toKomentarResponse(service.updateKomentar(id, r.komentar()));
+    }
+
 }
 

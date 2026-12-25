@@ -88,4 +88,12 @@ public class OcenjivanjeService {
         return predatiZadatakRepo.findByIdAndStudentId(predatiId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Resenje ne postoji"));
     }
+
+    @Transactional
+    public Komentar updateKomentar(Long id, String tekst) {
+        Komentar k = komentarRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Komentar ne postoji"));
+        k.setTekst(tekst);
+        return k;
+    }
 }

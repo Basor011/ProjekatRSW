@@ -1,6 +1,9 @@
 package org.kalinajug.projekat_rsw.controllers;
 
 import lombok.RequiredArgsConstructor;
+import org.kalinajug.projekat_rsw.exceptions.ResourceNotFoundException;
+import org.kalinajug.projekat_rsw.model.Termin;
+import org.kalinajug.projekat_rsw.repositories.TerminRepo;
 import org.kalinajug.projekat_rsw.services.AuthService;
 
 
@@ -12,6 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/preuzimanje")
@@ -32,5 +39,14 @@ public class PreuzimanjeController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + rezultat.naziv() + "\"")
                 .header("X-Zadatak-Id", String.valueOf(rezultat.zadatakId()))
                 .body(rezultat.file());
+    }
+
+    private final TerminRepo terminRepo;
+
+    @GetMapping("/preostalo")
+    public Map<String, Long> preostalo(@RequestParam Long terminId) {
+        Termin t = terminRepo.findById(terminId).orElseThrow(() -> new ResourceNotFoundException("Termin ne postoji"));
+        long s = Duration.between(LocalDateTime.now(), t.getKraj()).toSeconds();
+        return Map.of("sekunde", Math.max(0, s));
     }
 }
