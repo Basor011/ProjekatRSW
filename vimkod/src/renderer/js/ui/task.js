@@ -19,7 +19,6 @@
             this.submitting = false;
 
             VK.$('task-cancel').addEventListener('click', () => this.dialog.close());
-            VK.$('task-termin').addEventListener('change', () => this._fillGroups());
             VK.$('task-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 this._download();
@@ -46,9 +45,9 @@
                 const result = await this.api.submitTask(root.path);
                 const kb = Math.max(1, Math.round(result.sizeBytes / 1024));
                 VK.toast(
-                    `Rešenje je predato u ${new Date(result.predatoU).toLocaleTimeString('sr-Latn-RS')} (${result.fileCount} fajl(ova), ${kb} KB). Možete ga predati ponovo do kraja termina.`,
+                    `Rešenje #${result.predatiId} je predato u ${new Date(result.predatoU).toLocaleTimeString('sr-Latn-RS')} (${result.fileCount} fajl(ova), ${kb} KB). Možete ga predati ponovo do kraja termina.`,
                     'success',
-                    8000,
+                    15000,
                 );
             } catch (err) {
                 VK.toast(`Predaja nije uspela: ${VK.errorMessage(err)}`, 'error', 8000);
@@ -65,25 +64,7 @@
             VK.$('task-user').textContent = `Student: ${user.email}`;
             this.message.textContent = '';
             this.dialog.showModal();
-            this._loadTerms();
             return undefined;
-        }
-
-        async _loadTerms() {
-            this.terms = [];
-            try {
-                this.terms = await this.api.activeTerms();
-                if (!this.terms.length) this.message.textContent = 'Trenutno nema termina u toku.';
-            } catch (err) {
-                this.message.textContent = VK.errorMessage(err);
-            }
-            VK.fillSelect(VK.$('task-termin'), 'Termin', this.terms.map((t) => [t.id, `${t.predmet}, ${t.rok}, ${VK.formatTerm(t)}`]));
-            this._fillGroups();
-        }
-
-        _fillGroups() {
-            const term = this.terms.find((t) => String(t.id) === VK.$('task-termin').value);
-            VK.fillSelect(VK.$('task-grupa'), 'Grupa', (term?.grupe || []).map((g) => [g, `Grupa ${g}`]));
         }
 
         async _download() {

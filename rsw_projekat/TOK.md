@@ -4,6 +4,18 @@ Server: `http://localhost:8090`. Lozinka za sve naloge: `lozinka123` (ili `SEED_
 Svi zahtevi osim prijave nose `Authorization: Bearer <token>`.
 ID-jevi važe za praznu bazu (`create-drop`). Restart servera vraća podatke i vremena na početak.
 
+
+# PODACI
+nastavnik1–3@gmail.com i student1–60@gmail.com. Studenti 1–40 su na spiskovima, a 41–60 nisu, pa njima probaš unos spiska i odbijanje na ispitu.
+4 predmeta sa po jednim kolokvijumom i ispitom, plus rok bez termina i predmet bez rokova.
+Svaki od tih 8 rokova ima:
+prošli termin sa ocenjenim, neocenjenim i nepredatim radovima;
+termin u toku sa grupama 101 i 102 sa zadatkom i 103 bez zadatka;
+drugi termin u toku sa slobodnim grupama 102–104;
+budući termin i termin bez grupa.
+
+
+
 ## Ko šta sme
 - **STUDENT:** `/api/preuzimanje`, `/api/predaja`, `/api/moja-resenja`, čitanje `/api/predmet`.
 - **NASTAVNIK:** sve ostalo (i čitanje `/api/predmet`). Ne sme studentske rute.

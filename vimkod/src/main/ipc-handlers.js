@@ -151,7 +151,7 @@ function registerIpcHandlers(deps) {
   // ---- Server (token ostaje u main procesu) ---------------------------------------
   handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
   handle('api:logout', () => apiClient.logout());
-  registerTeacherHandlers(handle, apiClient.request, workspace);
+  registerTeacherHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
 
   // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
   handle('task:download', async (terminId, brGrupe) => {

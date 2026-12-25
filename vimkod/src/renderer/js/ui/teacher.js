@@ -32,29 +32,6 @@
             this.explorer = explorer;
             this.api = api.teacher;
             this.login = login;
-            document.body.insertAdjacentHTML('beforeend', `
-        <dialog id="teacher-dialog" class="login wide">
-          <h3>Zadaci i spisak prijavljenih</h3>
-          <select id="t-subject"></select><select id="t-period"></select><select id="t-term"></select>
-          <form id="t-task-form">
-            <h4>Zadatak za grupu</h4>
-            <select id="t-group" required></select>
-            <input id="t-name" placeholder="Naziv zadatka" required>
-            <input id="t-desc" placeholder="Opis (nije obavezan)">
-            <label><input id="t-use-open" type="checkbox"> <span id="t-open-name"></span></label>
-            <input id="t-zip" type="file" accept=".zip" required>
-            <button type="submit" class="text-button">Postavi zadatak</button>
-          </form>
-          <h4>Prijavljeni za termin</h4>
-          <p id="t-registered" class="info"></p>
-          <label>Učitaj CSV <input id="t-csv" type="file" accept=".csv,.txt"></label>
-          <div class="row"><input id="t-index" placeholder="Indeks, npr. SI 1/2021">
-            <button type="button" id="t-add" class="text-button">Dodaj</button></div>
-          <textarea id="t-list" rows="5" placeholder="Jedan student po redu (indeks ili email)"></textarea>
-          <button type="button" id="t-save" class="text-button">Sačuvaj spisak</button>
-          <p id="t-message" role="status"></p>
-          <button type="button" id="t-close" class="text-button">Zatvori</button>
-        </dialog>`);
             const $ = VK.$;
             this.dialog = $('teacher-dialog');
             $('act-teacher').addEventListener('click', () => this.open());

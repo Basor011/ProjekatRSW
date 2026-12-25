@@ -5,7 +5,8 @@
         ["slot-workbench", "html/workbench.html"],
         ["slot-panel", "html/panel.html"],
         ["slot-statusbar", "html/statusbar.html"],
-        ["slot-dialogs", "html/dialogs.html"]
+        ["slot-dialogs", "html/dialogs.html"],
+        ["slot-teacher-dialogs", "html/teacher-dialogs.html"]
     ];
 
     function loadSync(url) {
