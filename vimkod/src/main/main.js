@@ -31,6 +31,9 @@ const { attachSmokeTest } = require('./smoke-test');
 
 const IS_SMOKE = process.argv.includes('--smoke');
 const IS_DEV = process.argv.includes('--dev');
+const TASKS_DIR =
+    process.env.VIMKOD_TASKS_DIR ||
+    path.resolve(app.getAppPath(), '..', 'rsw_projekat', 'storage', 'resenja');
 
 const RENDERER_HTML = path.join(__dirname, '..', 'renderer', 'index.html');
 const PRELOAD_SCRIPT = path.join(__dirname, '..', 'preload', 'preload.js');
@@ -131,7 +134,7 @@ registerIpcHandlers({
   getWindow: () => mainWindow,
   workspace,
   toolchain,
-  tasksDir: path.join(app.getPath('documents'), 'VimKod'),
+  tasksDir: TASKS_DIR,
   appInfo: {
     examplesDir: EXAMPLES_DIR,
     platform: process.platform,
