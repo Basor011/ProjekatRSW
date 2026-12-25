@@ -3,6 +3,7 @@ package org.kalinajug.projekat_rsw.services;
 import lombok.RequiredArgsConstructor;
 import org.kalinajug.projekat_rsw.exceptions.ConflictException;
 import org.kalinajug.projekat_rsw.exceptions.ResourceNotFoundException;
+import org.kalinajug.projekat_rsw.model.Grupa;
 import org.kalinajug.projekat_rsw.model.PredatiZadatak;
 import org.kalinajug.projekat_rsw.model.Termin;
 import org.kalinajug.projekat_rsw.model.ZadatakZaIzradu;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class StudentPreuzimanjeService {
     private final StudentRepo studentRepo;
     private final FileStorageService fileStorageService;
 
-    public record Preuzimanje(Resource file, String naziv){}
+    public record Preuzimanje(Resource file, String naziv, Long zadatakId) {}
 
     @Transactional
     public Preuzimanje preuzmi(Long studentId, Long terminId, Integer brGrupe) {
@@ -50,6 +52,8 @@ public class StudentPreuzimanjeService {
             return predatiZadatakRepo.save(p);
         });
         String putanja = predati.getResenjePath() != null ? predati.getResenjePath() : zadatak.getZadatakPath();
-        return new Preuzimanje(fileStorageService.load(putanja), zadatak.getOriginalniNaziv());
+        return new Preuzimanje(fileStorageService.load(putanja), zadatak.getOriginalniNaziv(), zadatak.getId());
     }
+
+
 }

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -49,4 +50,5 @@ public class PreuzimanjeController {
         long s = Duration.between(LocalDateTime.now(), t.getKraj()).toSeconds();
         return Map.of("sekunde", Math.max(0, s));
     }
+
 }
