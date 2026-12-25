@@ -39,8 +39,8 @@ Thumbs.db
 !rsw_projekat/**/src/test/**/build/
 
 ### Projektni resursi i storage ###
-/rsw_projekat/storage/zadaci/
 /rsw_projekat/storage/
+/rsw_projekat/kljuc/
 
 
 # ==========================================
