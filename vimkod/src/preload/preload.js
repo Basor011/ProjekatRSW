@@ -75,4 +75,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // --- smoke test ------------------------------------------------------------------
   reportSmoke: (report) => ipcRenderer.send('smoke:report', report),
+
+  //timer
+  onExamTime: (callback) => subscribe('exam:time', callback),
+  examRemaining: () => ipcRenderer.invoke('exam:remaining'),
 });
