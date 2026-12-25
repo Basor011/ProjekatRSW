@@ -33,6 +33,7 @@ const { registerTeacherHandlers } = require('./teacher-service');
 const { createSubmissionService } = require('./submission-service');
 const fs = require('node:fs');
 const { collectFiles } = require('./submission-service');
+const { readStudentEnv } = require('./student-env');
 
 /**
  * Da li poruka dolazi iz NAŠE stranice? Aplikacija učitava samo lokalni
@@ -156,15 +157,26 @@ function registerIpcHandlers(deps) {
   on('java:stdin-close', () => toolchain.closeStdin());
 
   // ---- Server (token ostaje u main procesu) ---------------------------------------
-  handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
+  /*handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
   handle('api:logout', () => apiClient.logout());
   registerTeacherHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
-
+*/
+  let examTerm = null;
+  let examFolder = null;
+  handle('api:login', (email, lozinka) => { examTerm = null; return apiClient.login(email, lozinka); });
+  handle('api:logout', () => { examTerm = null; return apiClient.logout(); });
+  handle('student:from-env', () => readStudentEnv());
+  registerTeacherHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
   registerCommentHandlers(handle, apiClient.request);
   registerMySolutionHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
 
-  let examFolder = null;
+  //let examFolder = null;
   let lastSent = '';
+  handle('exam:remaining', async () => {
+    if (!examTerm) return null;
+    const res = await apiClient.request(`/api/preuzimanje/preostalo?terminId=${examTerm}`);
+    return (await res.json()).sekunde;
+  });
   handle('task:auto-submit', async () => {
     if (!examTerm || !examFolder) return null;
     const signature = examFolder + collectFiles(examFolder)
@@ -176,11 +188,18 @@ function registerIpcHandlers(deps) {
   });
 
   // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
-  handle('task:download', async (terminId, brGrupe) => {
+  /*handle('task:download', async (terminId, brGrupe) => {
     const result = await tasks.download(terminId, brGrupe);
     workspace.allowDirectory(result.path); // tek sada renderer sme da čita i piše u taj folder
     handle('api:login', (email, lozinka) => { examTerm = null; return apiClient.login(email, lozinka); });
     handle('api:logout', () => { examTerm = null; return apiClient.logout(); });
+    return result;
+  });*/
+  handle('task:download', async (terminId, brGrupe) => {
+    const result = await tasks.download(terminId, brGrupe);
+    workspace.allowDirectory(result.path);
+    examTerm = result.terminId;
+    examFolder = result.path;
     return result;
   });
 

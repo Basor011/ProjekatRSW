@@ -11,10 +11,17 @@
             const logout = VK.$('login-logout');
             this._showButtons();
 
-            VK.$('act-account').addEventListener('click', () => {
+            VK.$('act-account').addEventListener('click', async () => {
                 message.textContent = '';
                 logout.hidden = !this.user;
                 dialog.showModal();
+                const email = VK.$('login-email');
+                if (this.user || email.value) return;
+                const env = await api.studentFromEnv();
+                if (env.email && !email.value) {
+                    email.value = env.email;
+                    password.focus();
+                }
             });
             VK.$('login-cancel').addEventListener('click', () => dialog.close());
             logout.addEventListener('click', async () => {

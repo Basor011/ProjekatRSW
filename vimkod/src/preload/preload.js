@@ -92,4 +92,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     list: () => ipcRenderer.invoke('mine:list'),
     open: (predatiId) => ipcRenderer.invoke('mine:open', predatiId),
   },
+
+  studentFromEnv: () => ipcRenderer.invoke('student:from-env'),
 });

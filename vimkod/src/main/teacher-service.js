@@ -39,7 +39,11 @@ function registerTeacherHandlers(handle, request, workspace, baseDir) {
     });
 
     const get = async (url) => (await request(url)).json();
-    handle('task:terms', () => get('/api/preuzimanje/termini'));
+    handle('task:terms', async () => {
+        const terms = await get('/api/preuzimanje/termini');
+        console.log('TERMINI:', JSON.stringify(terms, null, 2));
+        return terms;
+    });
     handle('teacher:subjects', () => get('/api/predmet/all'));
     handle('teacher:periods', (p) => get(`/api/rokovi/${id(p)}`));
     handle('teacher:terms', (r) => get(`/api/termini/rok/${id(r)}`));
