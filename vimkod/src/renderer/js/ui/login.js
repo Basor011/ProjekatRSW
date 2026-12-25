@@ -49,6 +49,7 @@
             for (const button of document.querySelectorAll('.activity-bar [data-roles]')) {
                 button.hidden = !button.dataset.roles.split(' ').includes(role);
             }
+            this.onChange?.();
         }
     };
 })();

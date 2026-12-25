@@ -77,6 +77,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
   reportSmoke: (report) => ipcRenderer.send('smoke:report', report),
 
   //timer
-  onExamTime: (callback) => subscribe('exam:time', callback),
   examRemaining: () => ipcRenderer.invoke('exam:remaining'),
+  autoSubmit: () => ipcRenderer.invoke('task:auto-submit'),
+
+  comments: {
+    list: (predatiId) => ipcRenderer.invoke('comments:list', predatiId),
+    mine: (terminId, brGrupe) => ipcRenderer.invoke('comments:mine', terminId, brGrupe),
+    add: (comment) => ipcRenderer.invoke('comments:add', comment),
+    update: (id, tekst) => ipcRenderer.invoke('comments:update', id, tekst),
+    remove: (id) => ipcRenderer.invoke('comments:remove', id),
+  },
+
+  mySolutions: {
+    list: () => ipcRenderer.invoke('mine:list'),
+    open: (predatiId) => ipcRenderer.invoke('mine:open', predatiId),
+  },
 });

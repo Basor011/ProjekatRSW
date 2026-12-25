@@ -90,6 +90,9 @@
     };
 
     app.login = new VK.LoginView({ api });
+    app.comments = new VK.CommentsView({ monaco, editor, documents, login: app.login, api });
+    app.mine = new VK.MySolutionsView({ api, documents, explorer, layout });
+    app.login.onChange = () => app.comments.load();
     app.teacher = new VK.TeacherView({ api, login: app.login, documents, explorer });
     app.review = new VK.ReviewView({ api, login: app.login, documents, explorer, layout });
     app.task = new VK.TaskView({ api, login: app.login, documents, explorer, layout });

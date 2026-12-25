@@ -31,6 +31,8 @@ const apiClient = require('./api-client');
 const { createTaskService } = require('./task-service');
 const { registerTeacherHandlers } = require('./teacher-service');
 const { createSubmissionService } = require('./submission-service');
+const fs = require('node:fs');
+const { collectFiles } = require('./submission-service');
 
 /**
  * Da li poruka dolazi iz NAŠE stranice? Aplikacija učitava samo lokalni
@@ -60,6 +62,11 @@ function registerIpcHandlers(deps) {
   // Poslednji folder iz dijaloga. Od Electron 43 dijalog bez defaultPath otvara
   // "Downloads", pa sami pamtimo gde je korisnik bio.
   let lastDirectory = appInfo.examplesDir;
+
+  const { registerCommentHandlers } = require('./comment-service'); // uz ostale require
+  const { registerMySolutionHandlers } = require('./my-solutions-service');
+
+
 
   /** ipcMain.handle sa proverom pošiljaoca. Bačena greška stiže u renderer kao odbijen Promise. */
   const handle = (channel, fn) =>
@@ -153,10 +160,27 @@ function registerIpcHandlers(deps) {
   handle('api:logout', () => apiClient.logout());
   registerTeacherHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
 
+  registerCommentHandlers(handle, apiClient.request);
+  registerMySolutionHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
+
+  let examFolder = null;
+  let lastSent = '';
+  handle('task:auto-submit', async () => {
+    if (!examTerm || !examFolder) return null;
+    const signature = examFolder + collectFiles(examFolder)
+        .map((f) => { const s = fs.statSync(f.full); return `|${f.rel}:${s.size}:${s.mtimeMs}`; }).join('');
+    if (signature === lastSent) return null; // nema izmena
+    const result = await submissions.submit(examFolder);
+    lastSent = signature;
+    return result;
+  });
+
   // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
   handle('task:download', async (terminId, brGrupe) => {
     const result = await tasks.download(terminId, brGrupe);
     workspace.allowDirectory(result.path); // tek sada renderer sme da čita i piše u taj folder
+    handle('api:login', (email, lozinka) => { examTerm = null; return apiClient.login(email, lozinka); });
+    handle('api:logout', () => { examTerm = null; return apiClient.logout(); });
     return result;
   });
 

@@ -43,3 +43,20 @@
     <button type="button" id="r-all" class="text-button">Preuzmi sva prikazana</button>
     <button type="button" id="r-close" class="text-button">Zatvori</button>
 </dialog>
+
+<dialog id="comment-dialog" class="login wide">
+    <form id="c-form">
+        <h3 id="c-title">Komentar</h3>
+        <textarea id="c-text" rows="6" maxlength="2000" required></textarea>
+        <p id="c-message" role="alert"></p>
+        <button type="submit" id="c-save" class="text-button">Sačuvaj</button>
+        <button type="button" id="c-delete" class="text-button">Obriši</button>
+        <button type="button" id="c-close" class="text-button">Zatvori</button>
+    </form>
+</dialog>
+<dialog id="mine-dialog" class="login wide">
+    <h3>Moja rešenja</h3>
+    <div id="m-list"></div>
+    <p id="m-message" role="status"></p>
+    <button type="button" id="m-close" class="text-button">Zatvori</button>
+</dialog>
