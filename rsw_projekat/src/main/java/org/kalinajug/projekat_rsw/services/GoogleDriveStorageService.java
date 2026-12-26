@@ -48,9 +48,7 @@ public class GoogleDriveStorageService {
             throw new IllegalStateException("Nedostaje app.storage.gdrive.root-folder-id");
         }
 
-        GoogleCredentials credentials = GoogleCredentials
-                .fromStream(new FileInputStream(gd.credentialsPath()))
-                .createScoped(Collections.singletonList(DriveScopes.DRIVE_FILE));
+        GoogleCredentials credentials = GoogleCredentials.fromStream(new FileInputStream(gd.credentialsPath())).createScoped(Collections.singletonList(DriveScopes.DRIVE_FILE));
 
         var httpTransport = GoogleNetHttpTransport.newTrustedTransport();
         this.drive = new Drive.Builder(
@@ -58,9 +56,7 @@ public class GoogleDriveStorageService {
                 GsonFactory.getDefaultInstance(),
                 new HttpCredentialsAdapter(credentials)
         )
-                .setApplicationName(gd.applicationName() != null ? gd.applicationName() : "VimKod")
-                .build();
-
+                .setApplicationName(gd.applicationName() != null ? gd.applicationName() : "VimKod").build();
         this.rootFolderId = gd.rootFolderId();
     }
 

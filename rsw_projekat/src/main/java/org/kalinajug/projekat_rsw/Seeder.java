@@ -46,27 +46,27 @@ public class Seeder implements CommandLineRunner {
             for (TipRoka tip : TipRoka.values()) {
                 Rok rok = rok(predmet, tip, tip == TipRoka.ISPIT ? "Januarski ispit" : "Kolokvijum 1");
 
-                // prosao: ocenjena, neocenjena i nepredata resenja
-                Termin prosao = termin(rok, sada.minusDays(3), sada.minusDays(3).plusHours(3), true);
+                // prosao:
+                Termin prosao = termin(rok, sada.minusDays(3), true);
                 resenja(zadatak(grupa(prosao, 101)), 1, 12, prosao.getPocetak());
                 resenja(zadatak(grupa(prosao, 102)), 13, 24, prosao.getPocetak());
 
-                // u toku A: grupe 101 i 102 imaju zadatak, 103 nema
-                Termin a = termin(rok, sada.minusHours(1), sada.plusHours(12), true);
+                // u toku A (početak pre 1h -> traje do +2h, ukupno 3h)
+                Termin a = termin(rok, sada.minusHours(1), true);
                 resenja(zadatak(grupa(a, 101)), 10, 15, a.getPocetak());
                 zadatak(grupa(a, 102));
                 grupa(a, 103);
 
-                // u toku B: tri slobodne grupe za postavljanje
-                Termin b = termin(rok, sada.minusMinutes(30), sada.plusHours(10), true);
+                // u toku B (početak pre 30m -> traje do +2h30m, ukupno 3h)
+                Termin b = termin(rok, sada.minusMinutes(30), true);
                 zadatak(grupa(b, 101));
                 for (int g = 102; g <= 104; g++) grupa(b, g);
 
-                // buduci: sa zadatkom i bez njega, i jedan bez ijedne grupe
-                Termin buduci = termin(rok, sada.plusDays(7), sada.plusDays(7).plusHours(3), true);
+                // buduci:
+                Termin buduci = termin(rok, sada.plusDays(7), true);
                 zadatak(grupa(buduci, 101));
                 grupa(buduci, 102);
-                termin(rok, sada.plusDays(14), sada.plusDays(14).plusHours(3), false);
+                termin(rok, sada.plusDays(14), false);
             }
         }
         rok(predmet("Operativni sistemi"), TipRoka.ISPIT, "Rok bez termina");
@@ -114,11 +114,14 @@ public class Seeder implements CommandLineRunner {
     }
 
     /** Studenti 1-40 su prijavljeni; 41-60 sluze za probu unosa spiska i odbijanja. */
-    private Termin termin(Rok rok, LocalDateTime od, LocalDateTime doo, boolean saSpiskom) {
+    private static final long TRAJANJE_TERMINA_SATI = 3;
+
+    /** Studenti 1-40 su prijavljeni; 41-60 sluze za probu unosa spiska i odbijanja. */
+    private Termin termin(Rok rok, LocalDateTime pocetak, boolean saSpiskom) {
         Termin t = new Termin();
         t.setRok(rok);
-        t.setPocetak(od);
-        t.setKraj(doo);
+        t.setPocetak(pocetak);
+        t.setKraj(pocetak.plusHours(TRAJANJE_TERMINA_SATI));
         Termin sacuvan = terminRepo.save(t);
         if (saSpiskom) {
             listaRepo.saveAll(studenti.subList(0, 40).stream().map(s -> {
