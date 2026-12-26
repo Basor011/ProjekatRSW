@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+   index.html — izgled prozora (RENDERER proces)
+  ============================================================================
+   Komponente se učitavaju redom preko js/layout-loader.js pre inicijalizacije
+   window.VimKod skripti.
+-->
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+  <title>VimKod</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <div id="slot-activity-bar"></div>
+  <div id="slot-sidebar"></div>
+  <div id="slot-workbench"></div>
+</div>
+
+<div id="slot-statusbar"></div>
+<div id="slot-dialogs"></div>
+<div id="slot-teacher-dialogs"></div>
+
+<script src="js/layout-loader.js"></script>
+<script src="../../node_modules/monaco-editor/min/vs/loader.js"></script>
+<script src="js/config.js"></script>
+<script src="js/lint/java-linter.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/emitter.js"></script>
+<script src="js/core/commands.js"></script>
+<script src="js/editor/monaco-loader.js"></script>
+<script src="js/editor/theme.js"></script>
+<script src="js/editor/documents.js"></script>
+<script src="js/editor/lint-manager.js"></script>
+<script src="js/editor/vim-controller.js"></script>
+<script src="js/ui/tabs.js"></script>
+<script src="js/ui/explorer.js"></script>
+<script src="js/ui/panel.js"></script>
+<script src="js/ui/statusbar.js"></script>
+<script src="js/ui/layout.js"></script>
+<script src="js/ui/presenter.js"></script>
+<script src="js/run/run-controller.js"></script>
+<script src="js/ui/login.js"></script>
+<script src="js/ui/task.js"></script>
+<script src="js/ui/teacher.js"></script>
+<script src="js/ui/exam-timer.js"></script>
+<script src="js/ui/review.js"></script>
+<script src="js/smoke.js"></script>
+<script src="js/ui/comments.js"></script>
+<script src="js/ui/my-solutions.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui/auto-submit.js"></script>
+</body>
+</html>

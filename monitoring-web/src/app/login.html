@@ -1,0 +1,11 @@
+<form class="kartica prijava" (ngSubmit)="prijava()">
+  <h1>Monitoring ispita</h1>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username" required [(ngModel)]="email" />
+  <label for="lozinka">Lozinka</label>
+  <input id="lozinka" name="lozinka" type="password" autocomplete="current-password" required [(ngModel)]="lozinka" />
+  @if (greska()) {
+    <p class="greska" role="alert">{{ greska() }}</p>
+  }
+  <button type="submit" [disabled]="uToku() || !email() || !lozinka()">Prijavi se</button>
+</form>
