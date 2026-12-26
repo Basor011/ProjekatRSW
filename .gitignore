@@ -50,3 +50,5 @@ Thumbs.db
 /vimkod/dist/
 /vimkod/out/
 /vimkod/package-lock.json
+
+monitoring-web/node_modules/
