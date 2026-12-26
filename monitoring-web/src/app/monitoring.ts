@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, exhaustMap, filter, switchMap, timer } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -14,7 +14,7 @@ type Filter = 'svi' | 'uIzradi' | 'predali';
   imports: [DatePipe, DecimalPipe],
   templateUrl: './monitoring.html',
 })
-export class Monitoring {
+export class Monitoring implements OnInit{
   private api = inject(MonitoringService);
   auth = inject(AuthService);
 
@@ -50,10 +50,8 @@ export class Monitoring {
   );
 
   constructor() {
-    this.ucitajTermine();
-
-    // Polling: kad se promeni termin, switchMap gasi stari tajmer i pokrece novi.
-    // exhaustMap ne salje novi zahtev dok prethodni nije zavrsen.
+    //polling: kad se promeni termin, switchMap gasi stari tajmer i pokrece novi.
+    //exhaustMap ne salje novi zahtev dok prethodni nije zavrsen.
     toObservable(this.terminId)
       .pipe(
         filter((id): id is number => id !== null),
@@ -82,6 +80,9 @@ export class Monitoring {
         this.osvezeno.set(new Date());
         this.greska.set('');
       });
+  }
+  ngOnInit(): void {
+    this.ucitajTermine();
   }
 
   ucitajTermine(): void {

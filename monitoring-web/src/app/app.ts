@@ -4,10 +4,11 @@ import { Login } from './login';
 import { Monitoring } from './monitoring';
 
 @Component({
-  selector: 'app-root',
-  imports: [Login, Monitoring],
+  selector: 'app-root', //selektor u app komponenti u index.html
+  imports: [Login, Monitoring], //komponente iz login.ts i monitoring.ts
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
-  auth = inject(AuthService);
+  auth = inject(AuthService); //injectuje authservice u app DI
 }

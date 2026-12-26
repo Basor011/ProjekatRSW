@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
   selector: 'app-login',
   imports: [FormsModule],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {
   private auth = inject(AuthService);
@@ -17,8 +18,8 @@ export class Login {
   uToku = signal(false);
 
   prijava(): void {
-    this.greska.set('');
-    this.uToku.set(true);
+    this.greska.set(''); //brisanje prethodne grreska poruke
+    this.uToku.set(true); //prijava je u toku
     this.auth.login(this.email().trim(), this.lozinka()).subscribe({
       error: (e: HttpErrorResponse | Error) => {
         this.uToku.set(false);
