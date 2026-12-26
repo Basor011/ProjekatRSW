@@ -59,9 +59,29 @@
       });
       this.lintNow(doc);
     }
+    _highlightTodo(doc) {
+      const ranges = [];
+      let start = null;
+      doc.model.getLinesContent().forEach((text, i) => {
+        if (/\/\/\s*END\s+TODO\b/.test(text)) {
+          if (start) ranges.push([start, i + 1]);
+          start = null;
+        } else if (/\/\/\s*TODO\b/.test(text)) {
+          if (start) ranges.push([start, start]);
+          start = i + 1;
+        }
+      });
+      if (start) ranges.push([start, start]);
+
+      doc.todoIds = doc.model.deltaDecorations(doc.todoIds || [], ranges.map(([a, b]) => ({
+        range: new this.monaco.Range(a, 1, b, 1),
+        options: { isWholeLine: true, className: 'todo-line' },
+      })));
+    }
 
     /** Pokreće JS linter odmah (bez čekanja). */
     lintNow(doc) {
+      this._highlightTodo(doc);
       if (!this.config.jsLint || !this.documents.isJava(doc)) return null;
       const result = window.JavaLinter.lintJava(doc.model.getValue(), {
         fileName: doc.path ? VK.basename(doc.path) : null,

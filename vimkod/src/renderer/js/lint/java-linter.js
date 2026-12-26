@@ -42,6 +42,7 @@
 
 // Ceo modul je u IIFE (funkcija koja se odmah poziva) da ne bi "curele"
 // globalne promenljive. Na kraju fajla se izvozi samo javni API.
+
 (function (root) {
   'use strict';
 
@@ -1269,3 +1270,4 @@
     root.JavaLinter = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
