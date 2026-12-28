@@ -157,10 +157,6 @@ function registerIpcHandlers(deps) {
   on('java:stdin-close', () => toolchain.closeStdin());
 
   // ---- Server (token ostaje u main procesu) ---------------------------------------
-  /*handle('api:login', (email, lozinka) => apiClient.login(email, lozinka));
-  handle('api:logout', () => apiClient.logout());
-  registerTeacherHandlers(handle, apiClient.request, workspace, deps.tasksDir || path.join(os.homedir(), 'VimKod'));
-*/
   let examTerm = null;
   let examFolder = null;
   handle('api:login', (email, lozinka) => { examTerm = null; return apiClient.login(email, lozinka); });
@@ -188,13 +184,6 @@ function registerIpcHandlers(deps) {
   });
 
   // ---- Student: preuzimanje zadatka (server -> ZIP -> folder na disku) -------------
-  /*handle('task:download', async (terminId, brGrupe) => {
-    const result = await tasks.download(terminId, brGrupe);
-    workspace.allowDirectory(result.path); // tek sada renderer sme da čita i piše u taj folder
-    handle('api:login', (email, lozinka) => { examTerm = null; return apiClient.login(email, lozinka); });
-    handle('api:logout', () => { examTerm = null; return apiClient.logout(); });
-    return result;
-  });*/
   handle('task:download', async (terminId, brGrupe) => {
     const result = await tasks.download(terminId, brGrupe);
     workspace.allowDirectory(result.path);
